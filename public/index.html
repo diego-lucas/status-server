@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servidor caseiro</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #e8ecf4;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    }
+    .card {
+      max-width: 420px;
+      margin: 24px;
+      padding: 40px 32px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .emoji { font-size: 56px; }
+    h1 { margin: 12px 0 8px; font-size: 28px; }
+    p { margin: 0; line-height: 1.6; color: #aab4cc; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      padding: 8px 16px;
+      font-size: 14px;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.12);
+      border-radius: 999px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="emoji">📱</div>
+    <h1>Servidor caseiro no ar</h1>
+    <p>Esta página está sendo servida de um Xiaomi Mi 8 Lite, acessível pelo Tailscale.</p>
+    <div class="status"><span class="dot"></span> Online</div>
+  </div>
+</body>
+</html>
