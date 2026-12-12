@@ -1,0 +1,55 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          ping: 100.67.43.118
+
+      - name: Configurar SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy
+          printf 'Host celular\n HostName 100.67.43.118\n Port 8022\n User u0_a202\n IdentityFile ~/.ssh/deploy\n' > ~/.ssh/config
+
+      - name: Enviar arquivos
+        run: |
+          set -o pipefail
+          tar czf - --exclude=.git --exclude=.github --exclude=.gitignore --exclude=.gitattributes . \
+            | ssh celular 'tar xzf - -C ~/apps/status'
+
+      - name: Reiniciar e testar
+        run: |
+          ssh celular sh -s <<'EOF'
+          cd "$HOME/apps/status" || exit 1
+          for p in $(pgrep -f 'python app.py'); do
+            if [ "$(readlink /proc/$p/cwd)" = "$PWD" ]; then kill "$p"; fi
+          done
+          sleep 2
+          chmod +x run.sh
+          nohup ./run.sh > "$HOME/logs/status.log" 2>&1 < /dev/null &
+          sleep 3
+          curl -fsS http://localhost:8080 > /dev/null || { cat "$HOME/logs/status.log"; exit 1; }
+          EOF
