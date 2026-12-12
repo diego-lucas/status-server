@@ -71,6 +71,7 @@ HEALTH = {"GOOD": "Boa", "OVERHEAT": "Superaquecida", "DEAD": "Ruim", "COLD": "F
 BAT_CMD = os.path.join(os.environ.get("PREFIX", "/data/data/com.termux/files/usr"),
                        "bin", "termux-battery-status")
 _bat = {"t": 0, "data": None}
+STARTED = time.time()
 
 
 def read(path):
@@ -210,6 +211,14 @@ class Handler(BaseHTTPRequestHandler):
             body = PAGE.replace("__APP__", fragment()).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+        elif self.path == "/health":
+            body = json.dumps({"status": "ok", "uptime": int(time.time() - STARTED)}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()

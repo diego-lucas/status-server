@@ -51,5 +51,5 @@ jobs:
           chmod +x run.sh
           nohup ./run.sh > "$HOME/logs/status.log" 2>&1 < /dev/null &
           sleep 3
-          curl -fsS http://localhost:8080 > /dev/null || { cat "$HOME/logs/status.log"; exit 1; }
+          curl -fsS http://localhost:8080/health > /dev/null || { cat "$HOME/logs/status.log"; exit 1; }
           EOF
